@@ -1,5 +1,5 @@
 ;(function e(t,n,r){function s(o,u){if(!n[o]){if(!t[o]){var a=typeof require=="function"&&require;if(!u&&a)return a(o,!0);if(i)return i(o,!0);throw new Error("Cannot find module '"+o+"'")}var f=n[o]={exports:{}};t[o][0].call(f.exports,function(e){var n=t[o][1][e];return s(n?n:e)},f,f.exports,e,t,n,r)}return n[o].exports}var i=typeof require=="function"&&require;for(var o=0;o<r.length;o++)s(r[o]);return s})({1:[function(require,module,exports){
-if (typeof window.Sheetsee === 'undefined') window.Sheetsee = {}; window.Sheetsee = require('sheetsee-core'); var extend = require('lodash.assign'); extend(window.Sheetsee, require('sheetsee-tables'), require('sheetsee-maps'), require('sheetsee-charts')); module.exports = Sheetsee;
+if (typeof window.Sheetsee === 'undefined') window.Sheetsee = {}; window.Sheetsee = require('sheetsee-core'); var extend = require('lodash.assign'); extend(window.Sheetsee, require('sheetsee-maps'), require('sheetsee-tables'), require('sheetsee-charts')); module.exports = Sheetsee;
 },{"lodash.assign":2,"sheetsee-charts":27,"sheetsee-core":30,"sheetsee-maps":32,"sheetsee-tables":60}],2:[function(require,module,exports){
 /**
  * Lo-Dash 2.1.0 (Custom Build) <http://lodash.com/>
@@ -10168,7 +10168,7 @@ More info at: http://icanhazjs.com
   See http://mustache.github.com/ for more info.
 */
 
-var Mustache = window.Mustache = function () {
+var Mustache = function () {
   var _toString = Object.prototype.toString;
 
   Array.isArray = Array.isArray || function (obj) {
@@ -25174,7 +25174,6 @@ module.exports.initiateTableFilter = function(opts) {
   })
   $(opts.filterDiv).keyup(function(e) {
     var text = $(e.target).val()
-    console.log(opts.data.length, text)
     searchTable(opts, text)
   })
 }
@@ -25196,8 +25195,8 @@ function searchTable(opts, searchTerm) {
   }
 }
 module.exports.sortThings = sortThings
-function sortThings(opts, sorter, sorted) {
-  console.log("here is data", opts.data)
+function sortThings(opts, sorter, sorted, tableDiv) {
+  if (opts.tableDiv != tableDiv) return
   opts.data.sort(function(a,b){
     if (a[sorter]<b[sorter]) return -1
     if (a[sorter]>b[sorter]) return 1
@@ -25206,7 +25205,7 @@ function sortThings(opts, sorter, sorted) {
   if (sorted === "descending") opts.data.reverse()
   makeTable(opts)
   var header
-  $(opts.tableDiv + " .tHeader").each(function(i, el){
+  $(tableDiv + " .tHeader").each(function(i, el){
     var contents = resolveDataTitle($(el).text())
     if (contents === sorter) header = el
   })
@@ -25218,13 +25217,13 @@ function resolveDataTitle(string) {
   var adjusted = string.toLowerCase().replace(/\s/g, '').replace(/\W/g, '')
   return adjusted
 }
+
 module.exports.initiateTableSorter = initiateTableSorter
 function initiateTableSorter(options) {
   $(document).on("click", ".tHeader", sendToSort)
 
   function sendToSort(event) {
     var tableDiv = "#" + $(event.target).closest("div").attr("id")
-    console.log("came from this table",tableDiv)
     var sorted = $(event.target).attr("data-sorted")
     if (sorted) {
       if (sorted === "descending") sorted = "ascending"
@@ -25233,14 +25232,12 @@ function initiateTableSorter(options) {
     else { sorted = "ascending" }
     var sorter = resolveDataTitle(event.target.innerHTML)
     var sortInfo = {"sorter": sorter, "sorted": sorted, "tableDiv": tableDiv}
-    console.log(sortInfo)
     sortThings(options, sorter, sorted, tableDiv)
   }
 }
 
 module.exports.makeTable = makeTable
 function makeTable(opts, filteredList) {
-  // see if .tHeader exists
   initiateTableSorter(opts)
   
   if (filteredList) var data = filteredList
@@ -25260,7 +25257,6 @@ function makeTable(opts, filteredList) {
 
 module.exports.setPagClicks = setPagClicks
 function setPagClicks(data, tableId, currentPage, pagination, totalPages) {
-  console.log(currentPage)
   $(".pagination-pre-" + tableId).addClass("no-pag")
     
   $(document).on("click", (".pagination-next-" + tableId), function() {
@@ -25286,7 +25282,6 @@ function setPagClicks(data, tableId, currentPage, pagination, totalPages) {
 })
 
   $(document).on("click", (".pagination-pre-" + tableId), function() {
-    console.log(this)
     if (currentPage > 1) $(this).removeClass("no-pag")
     if ($(this).hasClass("no-pag")) return
 
@@ -25295,7 +25290,6 @@ function setPagClicks(data, tableId, currentPage, pagination, totalPages) {
     // }
 
     currentPage = currentPage - 1
-    // console.log("current", currentPage)
     var nextPage = currentPage + 1
     currentStart = (currentPage * pagination) - pagination
     currentEnd = currentPage * pagination
